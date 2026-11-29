@@ -18,6 +18,19 @@
 -- );
 
 -- 
-delete p1
-from person p1, person p2
-where p1.email = p2.email and p1.id > p2.id;
+with email as (
+    select id,
+    email,
+    row_number() over(
+        partition by email
+        order by id
+    ) as row_num
+    from person
+)
+delete 
+from person
+where id in (
+    select id
+    from email
+    where row_num > 1
+);
